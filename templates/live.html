@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Live Fire Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>🔥 Live Fire Detection (AI)</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/live">Live Detection</a>
+        <a href="/about">About</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <div class="cards">
+        <div class="card">
+            <h3>Inference Mode</h3>
+            <p>Real-Time</p>
+        </div>
+        <div class="card">
+            <h3>Confidence</h3>
+            <p>Optimized</p>
+        </div>
+        <div class="card">
+            <h3>Alarm</h3>
+            <p>Auto</p>
+        </div>
+    </div>
+
+    <div class="video-box">
+        <h2>Live Camera Feed</h2>
+
+        <img id="cameraFeed" src="" style="display:none;">
+
+        <div class="camera-controls">
+            <button onclick="startCamera()">▶ Start Camera</button>
+            <button onclick="stopCamera()">⏹ Stop Camera</button>
+        </div>
+    </div>
+
+    <div class="alert">
+        ⚠️ If fire is detected, alarm will activate automatically
+    </div>
+
+</div>
+
+<script>
+let streaming = false;
+
+function startCamera() {
+    if (streaming) return;
+
+    fetch("/start_camera", { method: "POST" })
+        .then(() => {
+            const img = document.getElementById("cameraFeed");
+            img.src = "/video_feed?" + Date.now();
+            img.style.display = "block";
+            streaming = true;
+        });
+}
+
+function stopCamera() {
+    if (!streaming) return;
+
+    fetch("/stop_camera", { method: "POST" })
+        .then(() => {
+            const img = document.getElementById("cameraFeed");
+            img.src = "about:blank";  // 🔴 FORCE STREAM CLOSE
+            img.style.display = "none";
+            streaming = false;
+        });
+}
+
+/* 🔴 STOP CAMERA WHEN LEAVING PAGE */
+window.addEventListener("beforeunload", () => {
+    if (streaming) {
+        navigator.sendBeacon("/stop_camera");
+    }
+});
+</script>
+
+
+</body>
+</html>
